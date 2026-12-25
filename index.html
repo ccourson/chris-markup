@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A two-way Markdown and HTML editor.">
+  <title>Chris Markup — Markdown &amp; HTML workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/marked.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span><div><strong>Chris Markup</strong><div class="brand-sub">Markdown &amp; HTML workbench</div></div></div>
+  <div class="document-name"><span aria-hidden="true">▤</span><input id="filename" aria-label="Document name" value="untitled" spellcheck="false"><span class="doc-ext">.md / .html</span></div>
+  <div class="header-actions">
+    <button id="new-document" title="New document">＋ <span>New</span></button>
+    <button id="open-document" title="Open Markdown or HTML file">↥ <span>Open</span></button>
+    <input type="file" id="file-input" accept=".md,.markdown,.html,.htm,.txt,text/plain,text/markdown,text/html" hidden>
+    <div class="menu-anchor"><button id="export-toggle" class="primary" aria-expanded="false">↧ <span>Export</span> <span aria-hidden="true">⌄</span></button><div id="export-menu" class="dropdown" hidden><button data-export="md">Download Markdown (.md)</button><button data-export="html">Download HTML (.html)</button></div></div>
+    <button id="theme-toggle" class="icon-button" title="Switch color theme" aria-label="Switch color theme">☾</button>
+    <button id="help" class="icon-button" title="Help" aria-label="Help">?</button>
+  </div>
+</header>
+<main class="workbench">
+  <div class="workspace-top">
+    <div class="workspace-title"><span class="workspace-mark">WORKBENCH</span><span class="mode-description">Two-way editing</span></div>
+    <div id="sync-state" class="sync-state" role="status"><span class="live-dot"></span><span>Live sync</span><span id="sync-detail" class="muted">· Ready</span></div>
+    <div class="workspace-actions"><button id="example" title="Load example document">Example</button><button id="reset-layout" title="Reset pane widths">Reset split</button></div>
+  </div>
+  <div class="panes" id="panes">
+    <section class="panel" id="panel-md" data-format="md" aria-label="Markdown editor">
+      <div class="panel-header">
+        <div class="panel-title"><span class="format-icon md-icon">M↓</span><div><h1>Markdown</h1><span class="language-label">GitHub-flavored</span></div></div>
+        <div class="panel-controls"><div class="segmented" aria-label="Markdown view"><button data-mode="source" aria-pressed="true">Source</button><button data-mode="visual" aria-pressed="false">Visual</button></div><button class="copy icon-button" aria-label="Copy Markdown source" title="Copy Markdown source">▢</button></div>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Markdown formatting"></div>
+
+      <div class="panel-body">
+        <div class="source-view">
+          <div class="line-numbers" aria-hidden="true"><div>1</div></div>
+          <div class="code-surface"><pre class="highlight" aria-hidden="true"></pre><textarea class="source-input" aria-label="Markdown source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        </div>
+        <div class="visual-content rendered" contenteditable="true" spellcheck="true" role="textbox" aria-label="Markdown visual editor" aria-multiline="true" hidden></div>
+      </div>
+      <footer class="panel-footer"><span class="footer-mode">Markdown source</span><span class="stats"></span></footer>
+    </section>
+    <div id="splitter" class="splitter" role="separator" aria-label="Resize editor panes" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" tabindex="0"><span>⋮</span></div>
+    <section class="panel" id="panel-html" data-format="html" aria-label="HTML editor">
+      <div class="panel-header">
+        <div class="panel-title"><span class="format-icon html-icon">&lt;&gt;</span><div><h1>HTML</h1><span class="language-label">HTML5 markup</span></div></div>
+        <div class="panel-controls"><div class="segmented" aria-label="HTML view"><button data-mode="source" aria-pressed="false">Source</button><button data-mode="visual" aria-pressed="true">Visual</button></div><button class="copy icon-button" aria-label="Copy HTML source" title="Copy HTML source">▢</button></div>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="HTML formatting"></div>
+
+      <div class="panel-body">
+        <div class="source-view" hidden>
+          <div class="line-numbers" aria-hidden="true"><div>1</div></div>
+          <div class="code-surface"><pre class="highlight" aria-hidden="true"></pre><textarea class="source-input" aria-label="HTML source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        </div>
+        <div class="visual-content rendered" contenteditable="true" spellcheck="true" role="textbox" aria-label="HTML visual editor" aria-multiline="true"></div>
+      </div>
+      <footer class="panel-footer"><span class="footer-mode">HTML visual</span><span class="stats"></span></footer>
+    </section>
+  </div>
+  <footer class="statusbar"><div><span class="save-dot"></span><span id="save-state">Draft saved locally</span></div><div><span id="document-stats"></span><span class="status-divider"></span><span>Client-side · UTF-8</span></div></footer>
+</main>
+<dialog id="help-dialog">
+  <div class="dialog-head"><h2>Chris Markup</h2><button data-close class="icon-button" aria-label="Close help">×</button></div>
+  <p>Write in Markdown or HTML. Either pane can show its source or an editable visual view; changes stay synchronized.</p>
+  <dl><dt>Source</dt><dd>Type markup directly or select text and use the formatting toolbar. Tab inserts two spaces.</dd><dt>Visual</dt><dd>Click the rendered document to edit it. Use the same toolbar to format selected text, change headings, create lists, or insert links, images and tables. Ctrl/Cmd+B and Ctrl/Cmd+I also work.</dd><dt>Files</dt><dd>Open an existing .md or .html file, and export either format. Your current draft and preferences are stored in this browser.</dd><dt>Conversion</dt><dd>Markdown uses GitHub-flavored syntax, including tables, tasks, fenced code and strikethrough. Complex HTML may remain raw HTML in Markdown. Visual editing uses a safe subset of HTML and may normalize formatting; scripts, embeds and inline styling are not run.</dd></dl>
+  <div class="dialog-foot"><button data-close class="primary">Got it</button></div>
+</dialog>
+<dialog id="confirm-dialog">
+  <div class="dialog-head"><h2 id="confirm-title">Replace document?</h2><button data-cancel class="icon-button" aria-label="Cancel">×</button></div>
+  <p id="confirm-text"></p>
+  <div class="dialog-foot"><button data-cancel>Cancel</button><button id="confirm-action" class="primary">Continue</button></div>
+</dialog>
+<dialog id="insert-dialog" aria-labelledby="insert-title">
+  <form id="insert-form">
+    <div class="dialog-head"><h2 id="insert-title">Insert link</h2><button type="button" id="insert-cancel-top" class="icon-button" aria-label="Cancel">×</button></div>
+    <label class="insert-field" for="insert-url">URL<input id="insert-url" type="text" required placeholder="https://example.com" spellcheck="false" autocomplete="off"></label>
+    <label class="insert-field" for="insert-label"><span id="insert-label-title">Link text</span><input id="insert-label" type="text" placeholder="Text to display"></label>
+    <p id="insert-error" class="insert-error" role="alert" hidden></p>
+    <div class="dialog-foot"><button type="button" id="insert-cancel">Cancel</button><button type="submit" class="primary" id="insert-submit">Insert link</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
